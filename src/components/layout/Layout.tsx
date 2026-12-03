@@ -1,7 +1,9 @@
 import { useState } from "react";
 import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
 import { ActionSheet } from "../ActionSheet";
-import { Home, Compass, Plus, Wallet, User } from "lucide-react";
+import { Home, Compass, Plus, Wallet, User, Bell } from "lucide-react";
+import { useAuth } from "../../contexts/AuthContext";
+import { Avatar } from "../ui";
 
 const tabs = [
   { to: "/", label: "Home", icon: Home, end: true },
@@ -15,6 +17,7 @@ export function Layout() {
   const { pathname } = useLocation();
   const isHome = pathname === "/";
   const [sheet, setSheet] = useState(false);
+  const { session, profile, isAdmin, unread } = useAuth();
   if (pathname === "/welcome") return <Outlet />;
   return (
     <div className="flex min-h-screen flex-col">
@@ -25,12 +28,19 @@ export function Layout() {
             {tabs.filter((t) => !t.primary && t.to !== "/profile").map((t) => (
               <NavLink key={t.to} to={t.to} end={t.end} className={({ isActive }) => `eyebrow hover:underline ${isActive ? "underline" : ""}`}>{t.label}</NavLink>
             ))}
-            <NavLink to="/how-it-works" className="eyebrow hover:underline">How it works</NavLink>
+            <NavLink to="/community" className="eyebrow hover:underline">Community</NavLink>
+            {session && <NavLink to="/exchanges" className="eyebrow hover:underline">Exchanges</NavLink>}
+            {isAdmin && <NavLink to="/admin" className="eyebrow hover:underline">Admin</NavLink>}
             <button onClick={() => setSheet(true)} className="eyebrow hover:underline">Offer</button>
           </nav>
           <div className="flex items-center gap-3">
-            <Link to="/login" className="eyebrow hover:underline">Log in</Link>
-            <Link to="/welcome" className="btn-primary !px-4 !py-2">Join</Link>
+            {session ? (<>
+              <Link to="/notifications" aria-label={`Notifications${unread ? `, ${unread} unread` : ""}`} className="relative grid h-10 w-10 place-items-center rounded-full hover:bg-grey/50"><Bell size={20} />{unread > 0 && <span className="absolute right-1 top-1 grid h-4 min-w-4 place-items-center rounded-full bg-charcoal px-1 text-[10px] text-ivory">{unread > 9 ? "9+" : unread}</span>}</Link>
+              <Link to="/profile" aria-label="Your profile" className="hidden md:block"><Avatar name={profile?.displayName ?? "Me"} /></Link>
+            </>) : (<>
+              <Link to="/login" className="eyebrow hover:underline">Log in</Link>
+              <Link to="/join" className="btn-primary !px-4 !py-2">Join</Link>
+            </>)}
           </div>
         </div>
       </header>
@@ -89,7 +99,8 @@ function Footer() {
         <div className="eyebrow mt-12 flex flex-wrap gap-x-8 gap-y-2 text-ivory/70">
           <Link to="/about" className="hover:text-chartreuse">About</Link>
           <Link to="/resources" className="hover:text-chartreuse">Resources</Link>
-          <Link to="/welcome" className="hover:text-chartreuse">Join</Link>
+          <Link to="/guidelines" className="hover:text-chartreuse">Guidelines</Link>
+          <Link to="/join" className="hover:text-chartreuse">Join</Link>
         </div>
         <p className="eyebrow mt-8 text-ivory/40">© {new Date().getFullYear()} Digital Girl Africa · Time credits are non-monetary and cannot be redeemed for cash.</p>
       </div>

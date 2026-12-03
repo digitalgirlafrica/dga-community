@@ -3,6 +3,9 @@ import { Link, useNavigate } from "react-router-dom";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { categories } from "../lib/categories";
 import { loadOnboarding, saveOnboarding } from "../lib/onboarding";
+import { useAuth } from "../contexts/AuthContext";
+import { updateProfile } from "../services/api";
+import { friendly } from "../lib/errors";
 
 type Key = "offer" | "need" | "interests";
 const groups: { key: Key; title: string; hint: string }[] = [
@@ -12,11 +15,17 @@ const groups: { key: Key; title: string; hint: string }[] = [
 ];
 
 export default function Welcome() {
-  const nav = useNavigate();
+  const nav = useNavigate(); const { session, userId, refresh } = useAuth(); const [err, setErr] = useState("");
   const [step, setStep] = useState(0);
   const [sel, setSel] = useState(() => loadOnboarding());
   const toggle = (k: Key, c: string) => setSel((s) => ({ ...s, [k]: s[k].includes(c) ? s[k].filter((x) => x !== c) : [...s[k], c] }));
-  const finish = () => { saveOnboarding({ ...sel, done: true }); nav("/"); };
+  const finish = async () => {
+    saveOnboarding({ ...sel, done: true });
+    if (session && userId) {
+      try { await updateProfile(userId, { skills: sel.offer, needs: sel.need, interests: sel.interests, onboarded: true }); await refresh(); nav("/"); }
+      catch (e) { setErr(friendly(e)); }
+    } else nav("/join");
+  };
 
   return (
     <div className="flex min-h-screen flex-col bg-ivory pt-[env(safe-area-inset-top)]">
@@ -25,7 +34,7 @@ export default function Welcome() {
         <div className="flex gap-2" role="progressbar" aria-valuemin={1} aria-valuemax={3} aria-valuenow={step + 1} aria-label="Onboarding progress">
           {[0, 1, 2].map((i) => <span key={i} className={`h-1.5 rounded-full transition-all ${i === step ? "w-8 bg-charcoal" : i < step ? "w-4 bg-charcoal" : "w-4 bg-grey"}`} />)}
         </div>
-        <button onClick={finish} className="eyebrow px-2 py-2">Skip</button>
+        <button onClick={() => (session ? nav("/") : nav("/join"))} className="eyebrow px-2 py-2">Skip</button>
       </div>
 
       <div key={step} className="container-dga max-w-xl flex-1 animate-[fadeup_.3s_ease-out] pb-6 pt-8">
@@ -58,7 +67,8 @@ export default function Welcome() {
                   className={`rounded-full border px-4 py-2 text-sm transition ${sel[g.key].includes(c) ? "border-charcoal bg-charcoal text-ivory" : "border-charcoal/20 bg-paper"}`}>{c}</button>)}
               </div>
             </fieldset>))}
-          <p className="eyebrow mt-6 text-charcoal/50">Saved on this device until member accounts open.</p>
+          {err && <p role="alert" className="mt-4 text-sm text-red-700">{err}</p>}
+          {!session && <p className="eyebrow mt-6 text-charcoal/50">Next, create your free account. Your choices are kept for you.</p>}
         </>)}
       </div>
 
@@ -66,8 +76,8 @@ export default function Welcome() {
         <div className="mx-auto max-w-xl">
           {step < 2
             ? <button onClick={() => setStep(step + 1)} className="btn-primary w-full justify-center !py-4 text-base">Continue <ArrowRight size={16} /></button>
-            : <button onClick={finish} className="btn-primary w-full justify-center !py-4 text-base">Enter the community</button>}
-          <p className="mt-3 text-center text-xs text-charcoal/60">Already a member? <Link to="/login" className="underline">Log in</Link></p>
+            : <button onClick={finish} className="btn-primary w-full justify-center !py-4 text-base">{session ? "Enter the community" : "Create my account"}</button>}
+          {!session && <p className="mt-3 text-center text-xs text-charcoal/60">Already a member? <Link to="/login" className="underline">Log in</Link></p>}
         </div>
       </div>
     </div>
