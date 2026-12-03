@@ -1,0 +1,19 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html { -webkit-tap-highlight-color: transparent; @apply bg-ivory text-charcoal font-sans antialiased; }
+  h1, h2, h3 { @apply font-serif tracking-tight; }
+}
+@layer components {
+  .eyebrow { @apply font-mono text-xs uppercase tracking-[0.18em]; }
+  .btn { @apply inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-medium transition duration-200; }
+  .btn-primary { @apply btn bg-chartreuse text-charcoal hover:bg-charcoal hover:text-chartreuse; }
+  .btn-ghost { @apply btn border border-charcoal/30 hover:border-charcoal; }
+  .container-dga { @apply mx-auto w-full max-w-6xl px-5 sm:px-8; }
+}
+
+@keyframes sheet { from { transform: translateY(24px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes fadeup { from { transform: translateY(8px); opacity: 0; } to { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
