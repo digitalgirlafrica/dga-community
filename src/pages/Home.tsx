@@ -5,11 +5,13 @@ import { useAuth } from "../contexts/AuthContext";
 import { useServices } from "../hooks/useServices";
 import { loadOnboarding } from "../lib/onboarding";
 import { ServiceCard } from "../components/ServiceCard";
+import Landing from "./Landing";
 
 export default function Home() {
   const { credits } = useAvailableCredits();
   const { status, data } = useServices();
   const { session } = useAuth(); const onboarded = loadOnboarding().done || Boolean(session);
+  if (!session) return <Landing />;
   return (
     <div className="container-dga pt-6 sm:pt-12">
       <p className="eyebrow text-charcoal/60">Welcome to your community</p>

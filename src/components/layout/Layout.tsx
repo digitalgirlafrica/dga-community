@@ -77,30 +77,16 @@ function BottomNav({ onOffer }: { onOffer: () => void }) {
 }
 
 function Footer() {
-  const pillars = [
-    { name: "DGA Intelligence", desc: "Research and knowledge" },
-    { name: "DGA Lab", desc: "Experimentation and innovation" },
-    { name: "DGA Community", desc: "Participation and exchange" },
-  ];
   return (
     <footer className="bg-charcoal text-ivory">
       <div className="container-dga py-14 pb-28 md:pb-14">
-        <p className="max-w-2xl font-serif text-2xl leading-snug sm:text-3xl">
-          Digital Girl Africa is a social AI lab advancing women's participation in the AI economy.
-        </p>
-        <div className="mt-10 grid gap-8 sm:grid-cols-3">
-          {pillars.map((p) => (
-            <div key={p.name} className="border-t border-ivory/20 pt-4">
-              <h3 className="font-serif text-xl">{p.name}</h3>
-              <p className="eyebrow mt-2 text-ivory/60">{p.desc}</p>
-            </div>
-          ))}
-        </div>
-        <div className="eyebrow mt-12 flex flex-wrap gap-x-8 gap-y-2 text-ivory/70">
+        <p className="font-serif text-3xl tracking-wide">DIGITAL GIRL AFRICA</p>
+        <p className="mt-3 max-w-xl text-ivory/75">Building a new type of economy — powered by women's time, skills and collective knowledge.</p>
+        <div className="eyebrow mt-10 flex flex-wrap gap-x-8 gap-y-2 text-ivory/70">
           <Link to="/about" className="hover:text-chartreuse">About</Link>
           <Link to="/resources" className="hover:text-chartreuse">Resources</Link>
-          <Link to="/guidelines" className="hover:text-chartreuse">Guidelines</Link>
           <Link to="/join" className="hover:text-chartreuse">Join</Link>
+          <Link to="/guidelines" className="hover:text-chartreuse">Guidelines</Link>
         </div>
         <p className="eyebrow mt-8 text-ivory/40">© {new Date().getFullYear()} Digital Girl Africa · Time credits are non-monetary and cannot be redeemed for cash.</p>
       </div>
